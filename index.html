@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genetic Decision Challenge: Jadilah Pengambil Keputusan Genetika!</title>
+    <style>
+        /* ==========================================================================
+           1. VARIABEL TEMA & RESET DASAR (100% OFFLINE SYSTEM FONTS & CUSTOM CSS)
+           ========================================================================== */
+        :root {
+            --bg-gradient-start: #0b192c;
+            --bg-gradient-mid: #102c46;
+            --bg-gradient-end: #0f3d3e;
+            --card-bg: #ffffff;
+            --card-secondary: #f1f7f9;
+            --primary-navy: #0f2942;
+            --accent-teal: #0d9488;
+            --accent-teal-hover: #0f766e;
+            --accent-emerald: #10b981;
+            --accent-gold: #f59e0b;
+            --accent-gold-bg: #fef3c7;
+            --danger-red: #ef4444;
+            --danger-bg: #fee2e2;
+            --success-green: #059669;
+            --success-bg: #d1fae5;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.25), 0 8px 10px -6px rgba(0, 0, 0, 0.15);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            --radius-xl: 20px;
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-mid) 50%, var(--bg-gradient-end) 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 16px;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           2. DEKORASI LATAR BELAKANG DNA & KONTENER UTAMA
+           ========================================================================== */
+        .bg-dna-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.08;
+            overflow: hidden;
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 880px;
+            margin: 10px auto 30px auto;
+        }
+
+        /* ==========================================================================
+           3. KARTU UTAMA & ANIMASI TRANSISI LAYAR
+           ========================================================================== */
+        .screen {
+            display: none;
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            animation: slideUpFade 0.4s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulseScore {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .score-bump {
+            animation: pulseScore 0.4s ease;
+        }
+
+        /* ==========================================================================
+           4. HALAMAN PEMBUKA (INTRO SCREEN)
+           ========================================================================== */
+        .hero-banner {
+            background: linear-gradient(120deg, var(--primary-navy) 0%, #134e4a 100%);
+            color: #ffffff;
+            padding: 36px 28px 32px 28px;
+            text-align: center;
+            position: relative;
+            border-bottom: 4px solid var(--accent-emerald);
+        }
+
+        .badge-kurikulum {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid var(--accent-emerald);
+            color: #a7f3d0;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+        }
+
+        .hero-title {
+            font-size: clamp(1.6rem, 4vw, 2.3rem);
+            font-weight: 800;
+            line-height: 1.25;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(0.95rem, 2.2vw, 1.1rem);
+            color: #cbd5e1;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .dna-icon-wrapper {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 14px auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(16, 185, 129, 0.6);
+        }
+
+        .intro-body {
+            padding: 28px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .info-box {
+            background: var(--card-secondary);
+            border-left: 4px solid var(--accent-teal);
+            padding: 16px;
+            border-radius: var(--radius-md);
+        }
+
+        .info-box h3 {
+            font-size: 1rem;
+            color: var(--primary-navy);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-box ul {
+            padding-left: 18px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .info-box ul li {
+            margin-bottom: 5px;
+        }
+
+        .mission-preview-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 26px;
+        }
+
+        .mission-pill {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid #bae6fd;
+        }
+
+        .player-form-box {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            text-align: center;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        .player-form-box label {
+            display: block;
+            font-weight: 700;
+            color: var(--primary-navy);
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            outline: none;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .text-input:focus {
+            border-color: var(--accent-teal);
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2);
+        }
+
+        .error-msg {
+            color: var(--danger-red);
+            font-size: 0.88rem;
+            font-weight: 600;
+            min-height: 20px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .error-msg.visible {
+            display: block;
+        }
+
+        /* ==========================================================================
+           5. TOMBOL INTERAKTIF
+           ========================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 24px;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            text-align: center;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-teal) 0%, var(--accent-emerald) 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--accent-teal-hover) 0%, #059669 100%);
+            box-shadow: 0 6px 18px rgba(13, 148, 136, 0.45);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: var(--primary-navy);
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+        }
+
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        /* ==========================================================================
+           6. HEADER STATUS & PROGRESS BAR (LAYAR PERMAINAN)
+           ========================================================================== */
+        .game-header {
+            background: var(--primary-navy);
+            color: #ffffff;
+            padding: 18px 24px;
+            border-bottom: 3px solid var(--accent-teal);
+        }
+
+        .status-top-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .player-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .score-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent-gold-bg);
+            color: #92400e;
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.98rem;
+            border: 2px solid var(--accent-gold);
+        }
+
+        .mission-stepper {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .step-item {
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            padding: 6px 4px;
+            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #94a3b8;
+            border: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .step-item.active {
+            background: rgba(13, 148, 136, 0.35);
+            color: #ffffff;
+            border-color: var(--accent-emerald);
+        }
+
+        .step-item.completed {
+            background: var(--accent-emerald);
+            color: #ffffff;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-teal), var(--accent-emerald));
+            width: 10%;
+            transition: width 0.4s ease;
+        }
+
+        /* ==========================================================================
+           7. AREA KONTEN MISI & PERTANYAAN
+           ========================================================================== */
+        .game-body {
+            padding: 26px 28px;
+        }
+
+        .mission-meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .mission-tag {
+            background: #ccfbf1;
+            color: #0f766e;
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 5px 12px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .question-counter {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .mission-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary-navy);
+            margin-bottom: 14px;
+        }
+
+        .scenario-card {
+            background: linear-gradient(to right, #f0fdfa, #f8fafc);
+            border: 1px solid #99f6e4;
+            border-left: 5px solid var(--accent-teal);
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
+            margin-bottom: 20px;
+            font-size: 0.96rem;
+            color: #1e293b;
+        }
+
+        .scenario-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--accent-teal);
+            margin-bottom: 6px;
+        }
+
+        .question-text {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--primary-navy);
+            margin-bottom: 16px;
+        }
+
+        /* Pilihan Jawaban Standar */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        /* Pilihan Jawaban Khusus Fakta vs Pendapat (Misi 4) */
+        .options-list.binary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+        }
+
+        .option-btn {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            width: 100%;
+            text-align: left;
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            font-size: 0.96rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            line-height: 1.45;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--accent-teal);
+            background: #f0fdfa;
+            transform: translateX(4px);
+        }
+
+        .options-list.binary-grid .option-btn {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 20px 16px;
+            font-weight: 700;
+        }
+
+        .options-list.binary-grid .option-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-letter {
+            flex-shrink: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: var(--primary-navy);
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .option-btn:hover:not(:disabled) .option-letter {
+            background: var(--accent-teal);
+            color: #ffffff;
+        }
+
+        /* Status Jawaban Benar / Salah */
+        .option-btn.correct {
+            background: var(--success-bg);
+            border-color: var(--success-green);
+            color: #064e3b;
+            font-weight: 600;
+        }
+
+        .option-btn.correct .option-letter {
+            background: var(--success-green);
+            color: #ffffff;
+        }
+
+        .option-btn.wrong {
+            background: var(--danger-bg);
+            border-color: var(--danger-red);
+            color: #7f1d1d;
+        }
+
+        .option-btn.wrong .option-letter {
+            background: var(--danger-red);
+            color: #ffffff;
+        }
+
+        .option-btn.dimmed {
+            opacity: 0.55;
+        }
+
+        /* Kotak Umpan Balik Ilmiah */
+        .feedback-box {
+            display: none;
+            border-radius: var(--radius-md);
+            padding: 18px;
+            margin-bottom: 20px;
+            animation: slideUpFade 0.3s ease;
+        }
+
+        .feedback-box.visible {
+            display: block;
+        }
+
+        .feedback-box.is-correct {
+            background: #ecfdf5;
+            border: 2px solid #10b981;
+            color: #065f46;
+        }
+
+        .feedback-box.is-wrong {
+            background: #fef2f2;
+            border: 2px solid #ef4444;
+            color: #991b1b;
+        }
+
+        .feedback-header {
+            font-weight: 800;
+            font-size: 1.05rem;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feedback-explanation {
+            font-size: 0.94rem;
+            color: #1e293b;
+            line-height: 1.55;
+        }
+
+        .action-footer {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* ==========================================================================
+           8. HALAMAN HASIL AKHIR & REFLEKSI (RESULT SCREEN)
+           ========================================================================== */
+        .result-header {
+            background: linear-gradient(135deg, var(--primary-navy) 0%, #0f766e 100%);
+            color: #ffffff;
+            padding: 32px 24px;
+            text-align: center;
+            border-bottom: 4px solid var(--accent-gold);
+        }
+
+        .predicate-badge {
+            display: inline-block;
+            background: var(--accent-gold);
+            color: #451a03;
+            font-weight: 800;
+            font-size: 0.95rem;
+            padding: 8px 20px;
+            border-radius: 999px;
+            margin: 10px 0 14px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .score-showcase {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: var(--radius-md);
+            padding: 14px 24px;
+            min-width: 140px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fde68a;
+            line-height: 1.1;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #e2e8f0;
+            margin-top: 4px;
+        }
+
+        .result-body {
+            padding: 28px;
+        }
+
+        .section-heading {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--primary-navy);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        .mission-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .breakdown-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 12px;
+            text-align: center;
+        }
+
+        .breakdown-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .breakdown-score {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--accent-teal);
+        }
+
+        /* Bagian Refleksi */
+        .reflection-box {
+            background: #f0fdfa;
+            border: 1px solid #99f6e4;
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .reflection-intro {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .reflection-item {
+            margin-bottom: 16px;
+        }
+
+        .reflection-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .reflection-item label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.94rem;
+            color: var(--primary-navy);
+            margin-bottom: 6px;
+        }
+
+        .reflection-textarea {
+            width: 100%;
+            min-height: 72px;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            resize: vertical;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .reflection-textarea:focus {
+            border-color: var(--accent-teal);
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+        }
+
+        .result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+        }
+
+        .result-actions .btn {
+            flex: 1 1 200px;
+        }
+
+        /* Notifikasi Toast (Pengganti alert) */
+        .toast-notification {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--primary-navy);
+            color: #ffffff;
+            padding: 12px 24px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--accent-emerald);
+            z-index: 100;
+            opacity: 0;
+            transition: all 0.35s ease;
+            pointer-events: none;
+        }
+
+        .toast-notification.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsif Mobile */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            .hero-banner, .intro-body, .game-body, .result-body {
+                padding: 20px 16px;
+            }
+            .step-item span.step-label-text {
+                display: none;
+            }
+            .option-btn {
+                padding: 12px;
+                font-size: 0.92rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Latar Belakang Dekoratif SVG Heliks DNA -->
+    <div class="bg-dna-pattern" aria-hidden="true">
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <pattern id="dnaPattern" x="0" y="0" width="120" height="240" patternUnits="userSpaceOnUse">
+                    <path d="M 30 0 Q 90 60 30 120 T 30 240" fill="none" stroke="#10b981" stroke-width="3"/>
+                    <path d="M 90 0 Q 30 60 90 120 T 90 240" fill="none" stroke="#38bdf8" stroke-width="3"/>
+                    <line x1="45" y1="30" x2="75" y2="30" stroke="#ffffff" stroke-width="2"/>
+                    <line x1="30" y1="60" x2="90" y2="60" stroke="#ffffff" stroke-width="2"/>
+                    <line x1="45" y1="90" x2="75" y2="90" stroke="#ffffff" stroke-width="2"/>
+                    <line x1="45" y1="150" x2="75" y2="150" stroke="#ffffff" stroke-width="2"/>
+                    <line x1="30" y1="180" x2="90" y2="180" stroke="#ffffff" stroke-width="2"/>
+                    <line x1="45" y1="210" x2="75" y2="210" stroke="#ffffff" stroke-width="2"/>
+                </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#dnaPattern)"/>
+        </svg>
+    </div>
+
+    <main class="app-container">
+
+        <!-- ======================================================================
+             LAYAR 1: HALAMAN PEMBUKA
+             ====================================================================== -->
+        <section id="intro-screen" class="screen active" aria-labelledby="main-title">
+            <div class="hero-banner">
+                <div class="dna-icon-wrapper" aria-hidden="true">
+                    <!-- Ikon SVG DNA -->
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 15c6.667-6 13.333 0 20-6"/>
+                        <path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/>
+                        <path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/>
+                        <path d="m17 6-2.5-2.5"/>
+                        <path d="m14 8-1-1"/>
+                        <path d="m7 18 2.5 2.5"/>
+                        <path d="m3.5 14.5.5.5"/>
+                        <path d="m20 9 .5.5"/>
+                        <path d="m6.5 12.5 1 1"/>
+                        <path d="m16.5 10.5 1 1"/>
+                        <path d="m10 16 1.5 1.5"/>
+                    </svg>
+                </div>
+                <span class="badge-kurikulum">IPA Kelas IX SMP/MTs • Fase D</span>
+                <h1 id="main-title" class="hero-title">Genetic Decision Challenge:<br>Jadilah Pengambil Keputusan Genetika!</h1>
+                <p class="hero-subtitle">Eksplorasi penerapan genetika dalam kesehatan, pertanian, dan bioteknologi serta latih kemampuan berpikir kritis dalam isu sosiosains.</p>
+            </div>
+
+            <div class="intro-body">
+                <div class="info-grid">
+                    <div class="info-box">
+                        <h3>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            Petunjuk Permainan
+                        </h3>
+                        <ul>
+                            <li>Selesaikan <strong>5 Misi Tantangan</strong> (total 10 studi kasus interaktif).</li>
+                            <li>Baca skenario kasus dengan cermat sebelum memilih jawaban.</li>
+                            <li>Setiap jawaban benar bernilai <strong>10 poin</strong> (skor maksimal 100).</li>
+                            <li>Pelajari penjelasan ilmiah setelah menjawab untuk memperdalam pemahaman.</li>
+                        </ul>
+                    </div>
+
+                    <div class="info-box">
+                        <h3>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                            Alur 5 Misi Genetika
+                        </h3>
+                        <ul>
+                            <li><strong>Misi 1:</strong> Aplikasi Genetika Kesehatan</li>
+                            <li><strong>Misi 2:</strong> Genetika Bidang Pertanian</li>
+                            <li><strong>Misi 3:</strong> Menimbang Manfaat &amp; Risiko</li>
+                            <li><strong>Misi 4:</strong> Fakta Ilmiah vs Pendapat</li>
+                            <li><strong>Misi 5:</strong> Mengambil Keputusan Bijak</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="player-form-box">
+                    <label for="player-name-input">Masukkan Nama Lengkap / Nama Kelompok:</label>
+                    <div class="input-group">
+                        <input type="text" id="player-name-input" class="text-input" placeholder="Contoh: Raka Pratama (IX-A)" maxlength="45" autocomplete="off">
+                        <div id="name-error" class="error-msg" role="alert">Silakan masukkan nama pemain terlebih dahulu sebelum memulai misi!</div>
+                        <button type="button" id="start-game-btn" class="btn btn-primary btn-full">
+                            <span>Mulai Misi Sekarang</span>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             LAYAR 2: AREA BERMAIN (MISI 1 - MISI 5)
+             ====================================================================== -->
+        <section id="game-screen" class="screen" aria-live="polite">
+            <header class="game-header">
+                <div class="status-top-row">
+                    <div class="player-badge">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span id="display-player-name">Pemain</span>
+                    </div>
+                    <div id="score-badge-container" class="score-badge">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#f59e0b" stroke="#92400e" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <span>Skor: <span id="display-score">0</span> / 100</span>
+                    </div>
+                </div>
+
+                <!-- Stepper 5 Misi -->
+                <div class="mission-stepper" id="mission-stepper">
+                    <div class="step-item active" data-step="1">Misi 1 <span class="step-label-text">• Kesehatan</span></div>
+                    <div class="step-item" data-step="2">Misi 2 <span class="step-label-text">• Pertanian</span></div>
+                    <div class="step-item" data-step="3">Misi 3 <span class="step-label-text">• Analisis</span></div>
+                    <div class="step-item" data-step="4">Misi 4 <span class="step-label-text">• Fakta/Opini</span></div>
+                    <div class="step-item" data-step="5">Misi 5 <span class="step-label-text">• Keputusan</span></div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="progress-track">
+                    <div id="progress-bar-fill" class="progress-fill"></div>
+                </div>
+            </header>
+
+            <div class="game-body">
+                <div class="mission-meta">
+                    <span id="mission-badge-text" class="mission-tag">MISI 1</span>
+                    <span id="question-progress-text" class="question-counter">Tantangan 1 dari 10</span>
+                </div>
+
+                <h2 id="mission-title-text" class="mission-title">Judul Misi</h2>
+
+                <div class="scenario-card">
+                    <div class="scenario-label">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        Studi Kasus &amp; Konteks
+                    </div>
+                    <p id="scenario-content">Deskripsi kasus akan muncul di sini.</p>
+                </div>
+
+                <p id="question-prompt" class="question-text">Pertanyaan akan muncul di sini?</p>
+
+                <!-- Wadah Pilihan Jawaban Interaktif -->
+                <div id="options-container" class="options-list"></div>
+
+                <!-- Kotak Umpan Balik Langsung -->
+                <div id="feedback-box" class="feedback-box" role="region" aria-label="Umpan Balik Jawaban">
+                    <div id="feedback-title" class="feedback-header"></div>
+                    <p id="feedback-explanation" class="feedback-explanation"></p>
+                </div>
+
+                <div class="action-footer">
+                    <button type="button" id="next-question-btn" class="btn btn-primary" style="display: none;">
+                        <span id="next-btn-label">Lanjut ke Tantangan Berikutnya</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             LAYAR 3: HASIL AKHIR & REFLEKSI DISKUSI KELAS
+             ====================================================================== -->
+        <section id="result-screen" class="screen">
+            <div class="result-header">
+                <p style="font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase; color: #a7f3d0; font-weight: 700;">Misi Selesai • Laporan Keputusan Genetika</p>
+                <h2 id="result-player-name" style="font-size: 1.75rem; margin-top: 4px;">Nama Pemain</h2>
+                <div id="result-predicate" class="predicate-badge">Predikat Hasil</div>
+                <p id="result-summary-desc" style="max-width: 600px; margin: 0 auto; font-size: 0.95rem; color: #e2e8f0;"></p>
+
+                <div class="score-showcase">
+                    <div class="stat-card">
+                        <div id="final-total-score" class="stat-value">0</div>
+                        <div class="stat-label">Total Skor (Maks. 100)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div id="final-correct-count" class="stat-value">0 / 10</div>
+                        <div class="stat-label">Jawaban Benar</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-body">
+                <h3 class="section-heading">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.3"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    Rincian Capaian Per Misi
+                </h3>
+                <div id="mission-breakdown-grid" class="mission-breakdown"></div>
+
+                <h3 class="section-heading">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.3"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Refleksi Pembelajaran &amp; Diskusi Kelas
+                </h3>
+                <div class="reflection-box">
+                    <p class="reflection-intro">Tuliskan pendapatmu pada kolom di bawah ini sebagai bahan diskusi bersama guru dan teman sekelasmu!</p>
+
+                    <div class="reflection-item">
+                        <label for="ref-1">1. Menurutmu, teknologi genetika mana (kesehatan atau pertanian) yang paling bermanfaat bagi masyarakat di daerahmu? Jelaskan alasannya!</label>
+                        <textarea id="ref-1" class="reflection-textarea" placeholder="Ketik jawaban refleksimu di sini..."></textarea>
+                    </div>
+
+                    <div class="reflection-item">
+                        <label for="ref-2">2. Mengapa kita harus membedakan antara fakta ilmiah dan pendapat yang belum terbukti saat menilai isu tanaman rekayasa genetika?</label>
+                        <textarea id="ref-2" class="reflection-textarea" placeholder="Ketik jawaban refleksimu di sini..."></textarea>
+                    </div>
+
+                    <div class="reflection-item">
+                        <label for="ref-3">3. Jika kamu menjadi pengambil kebijakan, syarat apa saja yang wajib dipenuhi sebelum produk rekayasa genetika diedarkan ke masyarakat?</label>
+                        <textarea id="ref-3" class="reflection-textarea" placeholder="Ketik jawaban refleksimu di sini..."></textarea>
+                    </div>
+                </div>
+
+                <div class="result-actions">
+                    <button type="button" id="copy-result-btn" class="btn btn-gold">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span>Salin Hasil &amp; Refleksi</span>
+                    </button>
+                    <button type="button" id="restart-game-btn" class="btn btn-secondary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                        <span>Main Lagi</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Notifikasi Toast -->
+    <div id="toast" class="toast-notification" role="status">Hasil berhasil disalin ke papan klip!</div>
+
+    <script>
+        /* ==========================================================================
+           BANK DATA PERTANYAAN & SKENARIO (5 MISI, 10 TANTANGAN INTERAKTIF)
+           ========================================================================== */
+        const GAME_QUESTIONS = [
+            // --- MISI 1: MENGENAL APLIKASI GENETIKA (KESEHATAN) ---
+            {
+                missionNumber: 1,
+                missionShortName: "Misi 1: Kesehatan",
+                missionTitle: "Misi 1 – Mengenal Aplikasi Genetika di Bidang Kesehatan",
+                scenario: "Keluarga Nadya memiliki riwayat penyakit Talasemia (kelainan darah yang diturunkan secara genetik). Sebelum menikah atau merencanakan kehamilan, dokter menyarankan pemeriksaan genetik (skrining DNA) di rumah sakit.",
+                question: "Apa manfaat utama pemeriksaan genetik pada kasus keluarga Nadya tersebut?",
+                type: "multiple",
+                options: [
+                    "Mengubah seluruh susunan gen manusia secara permanen agar menjadi manusia super.",
+                    "Mendeteksi potensi pembawa sifat (carrier) penyakit keturunan sejak dini sehingga dapat dilakukan pencegahan dan penanganan medis yang tepat.",
+                    "Menjamin seseorang tidak akan pernah terkena infeksi virus atau bakteri seumur hidup.",
+                    "Menggantikan fungsi pola makan sehat dan olahraga rutin dalam menjaga kesehatan tubuh."
+                ],
+                correctIndex: 1,
+                explanation: "Pemeriksaan genetik (skrining DNA) berfungsi membaca informasi pada gen untuk mengetahui apakah seseorang membawa alel penyakit keturunan (carrier) atau memiliki risiko penyakit tertentu, sehingga dokter dapat merencanakan pencegahan dan terapi yang tepat."
+            },
+            {
+                missionNumber: 1,
+                missionShortName: "Misi 1: Kesehatan",
+                missionTitle: "Misi 1 – Terapi & Pengobatan Berbasis Genetika",
+                scenario: "Penderita diabetes melitus tipe 1 membutuhkan hormon insulin setiap hari untuk mengatur kadar gula darah. Dahulu insulin diekstrak dari pankreas hewan ternak dalam jumlah terbatas, namun kini diproduksi massal menggunakan bakteri Escherichia coli yang disisipi gen penghasil insulin manusia.",
+                question: "Penerapan bioteknologi modern pada produksi insulin manusia tersebut memanfaatkan prinsip...",
+                type: "multiple",
+                options: [
+                    "Persilangan alami antara bakteri dan sel pankreas manusia.",
+                    "Rekayasa genetika (teknologi DNA rekombinan) untuk menghasilkan protein medis yang murni dan aman.",
+                    "Fermentasi tradisional menggunakan ragi roti untuk mengubah gula menjadi insulin.",
+                    "Kloning hewan ternak agar menghasilkan susu yang mengandung gula."
+                ],
+                correctIndex: 1,
+                explanation: "Melalui teknologi DNA rekombinan, gen manusia yang mengode hormon insulin disisipkan ke dalam plasmid bakteri. Bakteri tersebut kemudian membelah diri dengan cepat dan memproduksi insulin manusia yang identik, lebih aman dari alergi, dan terjangkau."
+            },
+
+            // --- MISI 2: GENETIKA DI BIDANG PERTANIAN ---
+            {
+                missionNumber: 2,
+                missionShortName: "Misi 2: Pertanian",
+                missionTitle: "Misi 2 – Genetika di Bidang Pertanian (Tanaman Tahan Hama)",
+                scenario: "Petani jagung di Desa Sukamaju sering mengalami gagal panen akibat serangan ulat penggerek batang. Para ilmuwan mengembangkan jagung transgenik (Jagung Bt) dengan menyisipkan gen dari bakteri tanah Bacillus thuringiensis ke dalam tanaman jagung.",
+                question: "Bagaimana mekanisme kerja gen dari bakteri Bacillus thuringiensis dalam melindungi tanaman Jagung Bt?",
+                type: "multiple",
+                options: [
+                    "Membuat batang jagung tumbuh setinggi 10 meter sehingga tidak terjangkau ulat.",
+                    "Menghasilkan protein kristal khusus yang merusak saluran pencernaan ulat hama saat memakan bagian tanaman, namun aman bagi manusia.",
+                    "Mengubah rasa biji jagung menjadi sangat pahit sehingga tidak bisa dikonsumsi siapa pun.",
+                    "Mengundang burung pemangsa agar memakan semua serangga di sekitar sawah."
+                ],
+                correctIndex: 1,
+                explanation: "Gen Bt membuat tanaman memproduksi protein endotoksin yang hanya aktif pada lingkungan pencernaan basa milik larva serangga tertentu (seperti ulat penggerek). Pada pencernaan manusia yang bersifat asam, protein ini terurai seperti protein biasa sehingga aman."
+            },
+            {
+                missionNumber: 2,
+                missionShortName: "Misi 2: Pertanian",
+                missionTitle: "Misi 2 – Dampak Penggunaan Tanaman Bt di Lahan Pertanian",
+                scenario: "Setelah menanam benih Jagung Bt selama dua musim tanam, kelompok tani di Desa Sukamaju mencatat penurunan drastis dalam pembelian dan penyemprotan pestisida kimia.",
+                question: "Manfaat langsung dari berkurangnya penyemprotan pestisida kimia akibat penggunaan tanaman tahan hama adalah...",
+                type: "multiple",
+                options: [
+                    "Meningkatkan pencemaran air sungai di sekitar lahan pertanian.",
+                    "Menekan biaya produksi petani serta mengurangi paparan racun pestisida kimia bagi petani dan lingkungan sekitar.",
+                    "Membuat tanah menjadi tandus karena tidak lagi disemprot bahan kimia.",
+                    "Menghilangkan kebutuhan tanaman terhadap air dan sinar matahari."
+                ],
+                correctIndex: 1,
+                explanation: "Pengurangan pestisida kimia menghemat biaya operasional petani sekaligus menurunkan risiko keracunan pestisida pada petani serta pencemaran tanah dan perairan."
+            },
+
+            // --- MISI 3: MENIMBANG MANFAAT DAN RISIKO ---
+            {
+                missionNumber: 3,
+                missionShortName: "Misi 3: Analisis",
+                missionTitle: "Misi 3 – Menimbang Manfaat dan Risiko Teknologi Genetika",
+                scenario: "Dalam diskusi publik mengenai budidaya tanaman hasil rekayasa genetika (PRG/GMO), berbagai pihak seperti petani, konsumen, dan pemerhati lingkungan menyampaikan pandangan mereka terkait dampak jangka panjang teknologi ini.",
+                question: "Manakah pernyataan yang paling tepat menggambarkan RISIKO EKOLOGI (lingkungan) yang perlu diwaspadai dari penanaman tanaman transgenik secara luas?",
+                type: "multiple",
+                options: [
+                    "Hasil panen meningkat sehingga harga pangan di pasar menjadi lebih stabil.",
+                    "Potensi terjadinya penyerbukan silang ke tanaman liar sejenis dan munculnya hama yang kebal (resisten) jika tidak dikelola dengan baik.",
+                    "Petani menjadi lebih mudah merawat tanaman karena tahan terhadap hama tertentu.",
+                    "Kandungan gizi tanaman dapat ditingkatkan, seperti pada Padi Emas (Golden Rice) yang kaya vitamin A."
+                ],
+                correctIndex: 1,
+                explanation: "Selain manfaatnya, ilmuwan juga mewaspadai risiko ekologi seperti aliran gen (gene flow) melalui serbuk sari ke kerabat liar dan evolusi hama yang menjadi kebal jika tanaman Bt ditanam terus-menerus tanpa zona penyangga (refugia)."
+            },
+            {
+                missionNumber: 3,
+                missionShortName: "Misi 3: Analisis",
+                missionTitle: "Misi 3 – Analisis Sosial-Ekonomi bagi Petani dan Konsumen",
+                scenario: "Benih tanaman hasil rekayasa genetika umumnya dikembangkan oleh perusahaan bioteknologi dengan hak paten tertentu, sehingga petani tidak diperbolehkan memperbanyak benih sendiri dari hasil panen untuk ditanam ulang.",
+                question: "Apa konsekuensi sosial-ekonomi yang perlu diperhatikan pemerintah terkait hal tersebut?",
+                type: "multiple",
+                options: [
+                    "Ketergantungan petani untuk selalu membeli benih baru setiap musim tanam dan pentingnya hak informasi (pelabelan) bagi konsumen.",
+                    "Konsumen tidak perlu lagi memasak bahan makanan sebelum dikonsumsi.",
+                    "Petani tradisional otomatis menjadi pemilik hak paten perusahaan bioteknologi.",
+                    "Semua tanaman lokal non-transgenik dilarang tumbuh di seluruh dunia."
+                ],
+                correctIndex: 0,
+                explanation: "Dalam isu sosiosains, aspek sosial-ekonomi sangat penting: petani perlu dilindungi agar tidak terbebani biaya benih berulang, sementara konsumen berhak mendapatkan informasi jelas melalui label pangan."
+            },
+
+            // --- MISI 4: FAKTA ATAU PENDAPAT ---
+            {
+                missionNumber: 4,
+                missionShortName: "Misi 4: Fakta/Opini",
+                missionTitle: "Misi 4 – Membedakan Fakta Ilmiah dan Pendapat",
+                scenario: "Di media sosial beredar banyak informasi tentang produk bioteknologi dan rekayasa genetika. Sebagai siswa yang melek sains, kamu harus mampu memilah mana pernyataan yang didukung bukti penelitian dan mana yang hanya opini.",
+                question: "Perhatikan pernyataan berikut:\n“Insulin rekombinan yang dihasilkan melalui rekayasa genetika bakteri E. coli memiliki struktur asam amino yang identik dengan insulin manusia dan telah lolos uji klinis untuk terapi diabetes.”\n\nTermasuk kategori apakah pernyataan di atas?",
+                type: "binary",
+                options: [
+                    "FAKTA ILMIAH (Didukung bukti riset dan uji klinis yang dapat diverifikasi)",
+                    "PENDAPAT / OPINI (Asumsi pribadi yang belum didukung bukti ilmiah)"
+                ],
+                correctIndex: 0,
+                explanation: "Ini adalah FAKTA ILMIAH. Struktur molekul insulin rekombinan serta efektivitas dan keamanannya telah dibuktikan melalui ribuan penelitian biokimia dan uji klinis medis di seluruh dunia."
+            },
+            {
+                missionNumber: 4,
+                missionShortName: "Misi 4: Fakta/Opini",
+                missionTitle: "Misi 4 – Menguji Kebenaran Klaim di Masyarakat",
+                scenario: "Sebuah pesan berantai di grup percakapan menuliskan klaim sensasional tanpa menyertakan sumber penelitian atau lembaga ilmiah yang kredibel.",
+                question: "Perhatikan pernyataan berikut:\n“Mengonsumsi satu buah tomat atau jagung hasil rekayasa genetika pasti akan langsung mengubah DNA tubuh manusia menjadi DNA tumbuhan dalam waktu semalam.”\n\nTermasuk kategori apakah pernyataan di atas?",
+                type: "binary",
+                options: [
+                    "FAKTA ILMIAH (Didukung bukti riset dan uji klinis yang dapat diverifikasi)",
+                    "PENDAPAT / OPINI (Mitos / klaim yang keliru dan tidak didukung bukti ilmiah)"
+                ],
+                correctIndex: 1,
+                explanation: "Ini adalah PENDAPAT / KLAIM KELIRU tanpa bukti ilmiah. Secara biologis, DNA dari makanan apa pun (baik ayam, ikan, sayuran biasa, maupun tanaman PRG) akan dipecah oleh enzim pencernaan di lambung dan usus menjadi nukleotida sederhana, bukan menyatu ke dalam DNA sel tubuh kita."
+            },
+
+            // --- MISI 5: MENGAMBIL KEPUTUSAN ---
+            {
+                missionNumber: 5,
+                missionShortName: "Misi 5: Keputusan",
+                missionTitle: "Misi 5 – Pengambilan Keputusan Berbasis Bukti Ilmiah",
+                scenario: "Kamu ditunjuk sebagai anggota Dewan Penasihat Sains Daerah. Pemerintah daerah meminta rekomendasi apakah benih jagung transgenik tahan hama boleh digunakan oleh petani lokal untuk mengatasi serangan hama yang merugikan.",
+                question: "Keputusan manakah yang paling bijak, ilmiah, dan bertanggung jawab secara sosiosains?",
+                type: "multiple",
+                options: [
+                    "Langsung mengizinkan penanaman secara bebas tanpa pengawasan maupun pengujian keamanan terlebih dahulu.",
+                    "Menolak seluruh teknologi modern selamanya meskipun petani terus mengalami gagal panen akibat hama.",
+                    "Mengizinkan penggunaan benih yang telah lolos uji keamanan pangan dan lingkungan (BPOM/KLHK), disertai pendampingan cara tanam ramah lingkungan dan pelabelan produk yang jelas.",
+                    "Mengizinkan penanaman hanya jika petani dipaksa membakar seluruh tanaman lokal asli daerah tersebut."
+                ],
+                correctIndex: 2,
+                explanation: "Pengambilan keputusan dalam isu sosiosains harus menyeimbangkan bukti ilmiah, manfaat ekonomi, keamanan pangan, dan kelestarian lingkungan melalui regulasi ketat, uji keamanan resmi, serta transparansi informasi."
+            },
+            {
+                missionNumber: 5,
+                missionShortName: "Misi 5: Keputusan",
+                missionTitle: "Misi 5 – Strategi Pencegahan Resistensi Hama di Lapangan",
+                scenario: "Setelah benih tanaman tahan hama disetujui penggunaannya dengan pengawasan ketat, tim ahli lingkungan menyarankan penerapan strategi 'Refugia' (menyisakan sekitar 10–20% area lahan untuk ditanami tanaman non-transgenik sebagai tempat berlindung serangga alami).",
+                question: "Mengapa kebijakan mewajibkan area 'Refugia' sangat penting dalam keputusan pemanfaatan tanaman transgenik?",
+                type: "multiple",
+                options: [
+                    "Agar hama tidak seluruhnya mengalami tekanan seleksi yang memicu munculnya generasi hama super yang kebal terhadap racun Bt.",
+                    "Agar perusahaan benih bisa menjual pupuk kimia dua kali lebih banyak kepada petani.",
+                    "Supaya lahan pertanian terlihat lebih berwarna-warni saat difoto dari udara.",
+                    "Karena tanaman transgenik tidak bisa berfotosintesis jika tidak bersebelahan dengan tanaman biasa."
+                ],
+                correctIndex: 0,
+                explanation: "Strategi Refugia mempertahankan populasi hama yang tetap rentan terhadap protein Bt sehingga jika kawin dengan hama yang mulai kebal, keturunannya tetap tidak kebal. Ini adalah keputusan ekologis berbasis genetika populasi untuk menjaga keberlanjutan pertanian!"
+            }
+        ];
+
+        /* ==========================================================================
+           STATE PERMAINAN
+           ========================================================================== */
+        const gameState = {
+            playerName: "",
+            currentIndex: 0,
+            score: 0,
+            correctCount: 0,
+            answeredCurrent: false,
+            missionScores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+        };
+
+        /* ==========================================================================
+           REFERENSI ELEMEN DOM
+           ========================================================================== */
+        const introScreen = document.getElementById("intro-screen");
+        const gameScreen = document.getElementById("game-screen");
+        const resultScreen = document.getElementById("result-screen");
+
+        const playerNameInput = document.getElementById("player-name-input");
+        const nameError = document.getElementById("name-error");
+        const startGameBtn = document.getElementById("start-game-btn");
+
+        const displayPlayerName = document.getElementById("display-player-name");
+        const displayScore = document.getElementById("display-score");
+        const scoreBadgeContainer = document.getElementById("score-badge-container");
+        const progressBarFill = document.getElementById("progress-bar-fill");
+        const stepItems = document.querySelectorAll(".step-item");
+
+        const missionBadgeText = document.getElementById("mission-badge-text");
+        const questionProgressText = document.getElementById("question-progress-text");
+        const missionTitleText = document.getElementById("mission-title-text");
+        const scenarioContent = document.getElementById("scenario-content");
+        const questionPrompt = document.getElementById("question-prompt");
+        const optionsContainer = document.getElementById("options-container");
+
+        const feedbackBox = document.getElementById("feedback-box");
+        const feedbackTitle = document.getElementById("feedback-title");
+        const feedbackExplanation = document.getElementById("feedback-explanation");
+        const nextQuestionBtn = document.getElementById("next-question-btn");
+        const nextBtnLabel = document.getElementById("next-btn-label");
+
+        const resultPlayerName = document.getElementById("result-player-name");
+        const resultPredicate = document.getElementById("result-predicate");
+        const resultSummaryDesc = document.getElementById("result-summary-desc");
+        const finalTotalScore = document.getElementById("final-total-score");
+        const finalCorrectCount = document.getElementById("final-correct-count");
+        const missionBreakdownGrid = document.getElementById("mission-breakdown-grid");
+
+        const copyResultBtn = document.getElementById("copy-result-btn");
+        const restartGameBtn = document.getElementById("restart-game-btn");
+        const toastEl = document.getElementById("toast");
+
+        /* ==========================================================================
+           FUNGSI NAVIGASI LAYAR
+           ========================================================================== */
+        function switchScreen(targetScreen) {
+            [introScreen, gameScreen, resultScreen].forEach(screen => {
+                screen.classList.remove("active");
+            });
+            targetScreen.classList.add("active");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        /* ==========================================================================
+           MEMULAI PERMAINAN
+           ========================================================================== */
+        function startGame() {
+            const rawName = playerNameInput.value.trim();
+            if (!rawName) {
+                nameError.classList.add("visible");
+                playerNameInput.focus();
+                return;
+            }
+
+            nameError.classList.remove("visible");
+
+            // Reset state
+            gameState.playerName = rawName;
+            gameState.currentIndex = 0;
+            gameState.score = 0;
+            gameState.correctCount = 0;
+            gameState.answeredCurrent = false;
+            gameState.missionScores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+
+            // Update header
+            displayPlayerName.textContent = gameState.playerName;
+            displayScore.textContent = "0";
+
+            switchScreen(gameScreen);
+            renderQuestion();
+        }
+
+        /* ==========================================================================
+           MERENDER PERTANYAAN & STATUS MISI
+           ========================================================================== */
+        function renderQuestion() {
+            const currentQ = GAME_QUESTIONS[gameState.currentIndex];
+            gameState.answeredCurrent = false;
+
+            // Update Stepper Misi (1 - 5)
+            stepItems.forEach(item => {
+                const stepNum = parseInt(item.getAttribute("data-step"), 10);
+                item.classList.remove("active", "completed");
+                if (stepNum < currentQ.missionNumber) {
+                    item.classList.add("completed");
+                } else if (stepNum === currentQ.missionNumber) {
+                    item.classList.add("active");
+                }
+            });
+
+            // Update Progress Bar
+            const progressPercent = ((gameState.currentIndex + 1) / GAME_QUESTIONS.length) * 100;
+            progressBarFill.style.width = `${progressPercent}%`;
+
+            // Update Teks Konten
+            missionBadgeText.textContent = `MISI ${currentQ.missionNumber} DARI 5`;
+            questionProgressText.textContent = `Tantangan ${gameState.currentIndex + 1} dari ${GAME_QUESTIONS.length}`;
+            missionTitleText.textContent = currentQ.missionTitle;
+            scenarioContent.textContent = currentQ.scenario;
+
+            // Render pertanyaan (mendukung baris baru)
+            questionPrompt.innerHTML = currentQ.question.replace(/\n/g, "<br>");
+
+            // Sembunyikan umpan balik & tombol lanjut
+            feedbackBox.className = "feedback-box";
+            nextQuestionBtn.style.display = "none";
+
+            // Render pilihan jawaban
+            optionsContainer.innerHTML = "";
+            if (currentQ.type === "binary") {
+                optionsContainer.className = "options-list binary-grid";
+            } else {
+                optionsContainer.className = "options-list";
+            }
+
+            const letters = ["A", "B", "C", "D"];
+
+            currentQ.options.forEach((optionText, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn";
+
+                const badgeSymbol = currentQ.type === "binary"
+                    ? (idx === 0 ? "✓" : "?")
+                    : letters[idx];
+
+                btn.innerHTML = `
+                    <span class="option-letter">${badgeSymbol}</span>
+                    <span>${optionText}</span>
+                `;
+
+                btn.addEventListener("click", () => handleAnswerSelection(idx));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        /* ==========================================================================
+           MENANGANI PILIHAN JAWABAN & UMPAN BALIK ILMIAH
+           ========================================================================== */
+        function handleAnswerSelection(selectedIndex) {
+            if (gameState.answeredCurrent) return;
+            gameState.answeredCurrent = true;
+
+            const currentQ = GAME_QUESTIONS[gameState.currentIndex];
+            const isCorrect = selectedIndex === currentQ.correctIndex;
+            const optionButtons = optionsContainer.querySelectorAll(".option-btn");
+
+            optionButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === currentQ.correctIndex) {
+                    btn.classList.add("correct");
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.add("wrong");
+                } else {
+                    btn.classList.add("dimmed");
+                }
+            });
+
+            // Hitung skor jika benar
+            if (isCorrect) {
+                gameState.score += 10;
+                gameState.correctCount += 1;
+                gameState.missionScores[currentQ.missionNumber] += 10;
+
+                displayScore.textContent = gameState.score;
+                scoreBadgeContainer.classList.remove("score-bump");
+                void scoreBadgeContainer.offsetWidth; // trigger reflow animasi
+                scoreBadgeContainer.classList.add("score-bump");
+
+                feedbackBox.className = "feedback-box is-correct visible";
+                feedbackTitle.innerHTML = `
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span>Tepat Sekali! (+10 Poin)</span>
+                `;
+            } else {
+                feedbackBox.className = "feedback-box is-wrong visible";
+                feedbackTitle.innerHTML = `
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                    <span>Kurang Tepat! Mari Pelajari Penjelasannya:</span>
+                `;
+            }
+
+            feedbackExplanation.textContent = currentQ.explanation;
+
+            // Atur label tombol lanjut
+            if (gameState.currentIndex === GAME_QUESTIONS.length - 1) {
+                nextBtnLabel.textContent = "Lihat Hasil Akhir & Refleksi";
+            } else {
+                const nextQ = GAME_QUESTIONS[gameState.currentIndex + 1];
+                if (nextQ.missionNumber > currentQ.missionNumber) {
+                    nextBtnLabel.textContent = `Lanjut ke Misi ${nextQ.missionNumber}`;
+                } else {
+                    nextBtnLabel.textContent = "Lanjut ke Pertanyaan Berikutnya";
+                }
+            }
+
+            nextQuestionBtn.style.display = "inline-flex";
+        }
+
+        /* ==========================================================================
+           NAVIGASI KE SOAL BERIKUTNYA / HALAMAN HASIL
+           ========================================================================== */
+        function goToNextStep() {
+            if (gameState.currentIndex < GAME_QUESTIONS.length - 1) {
+                gameState.currentIndex += 1;
+                renderQuestion();
+            } else {
+                showFinalResults();
+            }
+        }
+
+        /* ==========================================================================
+           MENAMPILKAN HALAMAN HASIL AKHIR & PREDIKAT
+           ========================================================================== */
+        function showFinalResults() {
+            resultPlayerName.textContent = gameState.playerName;
+            finalTotalScore.textContent = gameState.score;
+            finalCorrectCount.textContent = `${gameState.correctCount} / ${GAME_QUESTIONS.length}`;
+
+            // Penentuan Predikat
+            let predicate = "";
+            let summaryDesc = "";
+
+            if (gameState.score >= 80) {
+                predicate = "🏆 Ahli Bioetika & Genetika Muda";
+                summaryDesc = "Luar biasa! Kamu mampu menganalisis konsep genetika, membedakan fakta ilmiah dan opini, serta mengambil keputusan sosiosains dengan sangat bijak dan berbasis bukti.";
+            } else if (gameState.score >= 60) {
+                predicate = "🔬 Analis Sains Kritis";
+                summaryDesc = "Bagus sekali! Kamu sudah memahami sebagian besar penerapan genetika dalam kesehatan dan pertanian, serta mulai terampil menimbang manfaat dan risikonya.";
+            } else {
+                predicate = "🌱 Penjelajah Genetika Pemula";
+                summaryDesc = "Langkah awal yang baik! Terus pelajari konsep pewarisan sifat dan bioteknologi serta cermati kembali penjelasan ilmiah pada setiap misi agar semakin mahir.";
+            }
+
+            resultPredicate.textContent = predicate;
+            resultSummaryDesc.textContent = summaryDesc;
+
+            // Rincian skor per misi
+            const missionNames = [
+                { num: 1, label: "Misi 1: Kesehatan" },
+                { num: 2, label: "Misi 2: Pertanian" },
+                { num: 3, label: "Misi 3: Manfaat & Risiko" },
+                { num: 4, label: "Misi 4: Fakta / Opini" },
+                { num: 5, label: "Misi 5: Keputusan" }
+            ];
+
+            missionBreakdownGrid.innerHTML = "";
+            missionNames.forEach(m => {
+                const mScore = gameState.missionScores[m.num];
+                const card = document.createElement("div");
+                card.className = "breakdown-card";
+                card.innerHTML = `
+                    <div class="breakdown-title">${m.label}</div>
+                    <div class="breakdown-score">${mScore} / 20 Poin</div>
+                `;
+                missionBreakdownGrid.appendChild(card);
+            });
+
+            switchScreen(resultScreen);
+        }
+
+        /* ==========================================================================
+           SALIN HASIL & JAWABAN REFLEKSI KE PAPAN KLIP (OFFLINE COMPATIBLE)
+           ========================================================================== */
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.add("show");
+            setTimeout(() => {
+                toastEl.classList.remove("show");
+            }, 3000);
+        }
+
+        function copyResultsAndReflection() {
+            const r1 = document.getElementById("ref-1").value.trim() || "(Belum diisi)";
+            const r2 = document.getElementById("ref-2").value.trim() || "(Belum diisi)";
+            const r3 = document.getElementById("ref-3").value.trim() || "(Belum diisi)";
+
+            const reportText = [
+                "=== HASIL GAME: GENETIC DECISION CHALLENGE ===",
+                `Nama Pemain   : ${gameState.playerName}`,
+                `Total Skor    : ${gameState.score} / 100`,
+                `Jawaban Benar : ${gameState.correctCount} dari ${GAME_QUESTIONS.length} soal`,
+                `Predikat      : ${resultPredicate.textContent}`,
+                "",
+                "--- Rincian Per Misi ---",
+                `• Misi 1 (Kesehatan)       : ${gameState.missionScores[1]}/20`,
+                `• Misi 2 (Pertanian)       : ${gameState.missionScores[2]}/20`,
+                `• Misi 3 (Manfaat & Risiko): ${gameState.missionScores[3]}/20`,
+                `• Misi 4 (Fakta vs Opini)  : ${gameState.missionScores[4]}/20`,
+                `• Misi 5 (Keputusan)       : ${gameState.missionScores[5]}/20`,
+                "",
+                "--- Refleksi Pembelajaran IPA Kelas IX ---",
+                `1. Teknologi genetika paling bermanfaat di daerahmu:\n   ${r1}`,
+                `2. Pentingnya membedakan fakta ilmiah dan pendapat:\n   ${r2}`,
+                `3. Syarat peredaran produk rekayasa genetika:\n   ${r3}`
+            ].join("\n");
+
+            // Menggunakan textarea sementara agar berfungsi 100% di semua browser & iframe offline
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = reportText;
+            tempTextArea.style.position = "fixed";
+            tempTextArea.style.left = "-9999px";
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+
+            try {
+                document.execCommand("copy");
+                showToast("Hasil & refleksi berhasil disalin! Siap ditempel untuk diskusi.");
+            } catch (err) {
+                showToast("Gagal menyalin otomatis. Silakan blok teks refleksi secara manual.");
+            }
+
+            document.body.removeChild(tempTextArea);
+        }
+
+        /* ==========================================================================
+           EVENT LISTENERS
+           ========================================================================== */
+        startGameBtn.addEventListener("click", startGame);
+
+        playerNameInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                startGame();
+            }
+        });
+
+        playerNameInput.addEventListener("input", () => {
+            if (playerNameInput.value.trim()) {
+                nameError.classList.remove("visible");
+            }
+        });
+
+        nextQuestionBtn.addEventListener("click", goToNextStep);
+        copyResultBtn.addEventListener("click", copyResultsAndReflection);
+
+        restartGameBtn.addEventListener("click", () => {
+            document.getElementById("ref-1").value = "";
+            document.getElementById("ref-2").value = "";
+            document.getElementById("ref-3").value = "";
+            switchScreen(introScreen);
+        });
+    </script>
+</body>
+</html>
